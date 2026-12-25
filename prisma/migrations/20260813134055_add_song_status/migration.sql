@@ -1,0 +1,5 @@
+-- CreateEnum
+CREATE TYPE "SongStatus" AS ENUM ('PUBLISHED', 'PENDING', 'PROCESSING', 'REJECTED', 'DRAFT');
+
+-- AlterTable
+ALTER TABLE "Song" ADD COLUMN     "status" "SongStatus" NOT NULL DEFAULT 'PENDING';

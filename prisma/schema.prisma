@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  ARTIST
+  LISTENER
+}
+
+enum MusicGenre {
+  AFRO_HOUSE
+  KIZOMBA
+  SEMBA
+  GOSPEL
+  HIP_HOP
+  RAP
+  RNB
+  POP
+  AFROBEAT
+  ZOUK
+  KUDURO
+  OTHER
+}
+
+enum SongStatus {
+  PUBLISHED
+  PENDING
+  PROCESSING
+  REJECTED
+  DRAFT
+}
+
+
+model User {
+  id       String @id @default(uuid())
+  name     String
+  email    String @unique
+  password String
+
+  role UserRole @default(LISTENER)
+
+  artist Artist?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Artist {
+  id String @id @default(uuid())
+
+    stageName String
+    bio       String?
+
+    imageUrl String?
+
+    facebook  String?
+    instagram String?
+  youtube   String?
+
+  tiktok String?
+
+  userId String @unique
+
+  user User @relation(fields: [userId], references: [id])
+  songs        Song[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+model Song {
+  id            String   @id @default(uuid())
+
+  title         String
+
+  description   String?
+
+  genre         MusicGenre
+
+  coverImage    String?
+
+  audioFile     String
+
+  duration      Int?
+
+  downloads     Int      @default(0)
+
+  streams       Int      @default(0)
+
+  isPublished   Boolean  @default(false)
+
+  artistId      String
+
+  artist        Artist @relation(fields: [artistId], references: [id])
+
+  status      SongStatus @default(PENDING)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+enum DemoStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model DemoSubmission {
+  id            String     @id @default(uuid())
+  nomeArtistico String
+  email         String
+  audioUrl      String     // URL seguro vindo do Cloudinary
+  mensagem      String?
+  status        DemoStatus @default(PENDING)
+  
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  obs           String    
+}
